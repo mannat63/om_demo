@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react'
+import { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react'
+
+const VIEW_LABEL = { admin: 'Admin', parent: 'Parent', student: 'Student', teacher: 'Teacher' }
 
 // ============================================================================
 // DemoContext — single source of truth for the demo session (spec §3).
@@ -40,6 +42,15 @@ export function DemoProvider({ children }) {
   // Parent's currently-selected child (multi-child switcher)
   const [activeChildId, setActiveChildId] = useState(initial.activeChildId || 's1')
 
+  // Transition splash (logo loading animation) — replays on sign-in & portal switch.
+  const [splash, setSplash] = useState(null) // { message, id } | null
+  const splashId = useRef(0)
+  const triggerSplash = useCallback((message) => {
+    splashId.current += 1
+    setSplash({ message, id: splashId.current })
+  }, [])
+  const clearSplash = useCallback(() => setSplash(null), [])
+
   const persist = useCallback((patch) => {
     const next = { authed, view, activeChildId, ...patch }
     saveSession(next)
@@ -48,10 +59,12 @@ export function DemoProvider({ children }) {
   const login = useCallback(() => {
     setAuthed(true)
     persist({ authed: true })
-  }, [persist])
+    triggerSplash('Signing you in…')
+  }, [persist, triggerSplash])
 
   const logout = useCallback(() => {
     setAuthed(false)
+    setSplash(null)
     saveSession({})
   }, [])
 
@@ -59,8 +72,9 @@ export function DemoProvider({ children }) {
     (v) => {
       setViewState(v)
       persist({ view: v })
+      triggerSplash(`Opening ${VIEW_LABEL[v] || 'the'} portal`)
     },
-    [persist],
+    [persist, triggerSplash],
   )
 
   const selectChild = useCallback(
@@ -72,8 +86,8 @@ export function DemoProvider({ children }) {
   )
 
   const value = useMemo(
-    () => ({ authed, view, setView, login, logout, activeChildId, selectChild }),
-    [authed, view, setView, login, logout, activeChildId, selectChild],
+    () => ({ authed, view, setView, login, logout, activeChildId, selectChild, splash, clearSplash }),
+    [authed, view, setView, login, logout, activeChildId, selectChild, splash, clearSplash],
   )
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>

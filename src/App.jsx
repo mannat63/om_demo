@@ -5,7 +5,7 @@ import { Sidebar } from '@/components/shared/Sidebar'
 import { TopNav } from '@/components/shared/TopNav'
 import { AlertsBar } from '@/components/shared/AlertsBar'
 import { MobileNav } from '@/components/shared/MobileNav'
-import { BootSplash } from '@/components/shared/BootSplash'
+import { TransitionOverlay } from '@/components/shared/TransitionOverlay'
 import { PlaceholderPage } from '@/components/shared/Page'
 import { NAV, DEFAULT_ROUTE } from '@/config/navigation'
 import { Login } from '@/pages/Login'
@@ -182,11 +182,10 @@ function AppRoutes() {
 
 export default function App() {
   const { authed } = useDemo()
-  if (!authed) return <Login />
   return (
     <>
-      <BootSplash />
-      <Layout />
+      {authed ? <Layout /> : <Login />}
+      <TransitionOverlay />
     </>
   )
 }
