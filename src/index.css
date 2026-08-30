@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   THEME TOKENS — "Royal Indigo + Gold" (premium).
+   Light = indigo accent + gold highlight on a cool near-white.
+   Dark  = lit violet + warm gold on near-black (the hero look).
+   Values are space-separated RGB channels so Tailwind's /alpha works.
+   ========================================================================== */
+:root {
+  --canvas: 247 247 251;      /* #F7F7FB cool near-white */
+  --surface: 255 255 255;     /* #FFFFFF */
+  --surface-2: 240 238 248;   /* #F0EEF8 */
+  --content: 25 23 35;        /* #191723 indigo-biased ink */
+  --muted: 107 104 128;       /* #6B6880 */
+  --line: 230 227 240;        /* #E6E3F0 */
+
+  --accent: 79 70 229;        /* #4F46E5 indigo */
+  --accent-2: 109 94 246;     /* #6D5EF6 lit indigo (for gradients) */
+  --accent-fg: 255 255 255;   /* white on indigo */
+  --accent-soft: 238 236 253; /* #EEECFD indigo tint */
+
+  --gold: 176 138 46;         /* #B08A2E */
+  --gold-soft: 245 235 208;   /* #F5EBD0 */
+
+  --paid: 21 128 61;      --paid-bg: 220 252 231;
+  --upcoming: 180 83 9;   --upcoming-bg: 254 243 199;
+  --overdue: 185 28 28;   --overdue-bg: 254 226 226;
+}
+
+.dark {
+  --canvas: 12 11 20;         /* #0C0B14 near-black indigo */
+  --surface: 22 20 31;        /* #16141F */
+  --surface-2: 30 27 43;      /* #1E1B2B */
+  --content: 242 240 250;     /* #F2F0FA */
+  --muted: 162 159 184;       /* #A29FB8 */
+  --line: 40 35 56;           /* #282338 */
+
+  --accent: 99 102 241;       /* #6366F1 royal indigo */
+  --accent-2: 129 140 248;    /* #818CF8 lit indigo (gradient sheen) */
+  --accent-fg: 255 255 255;   /* white text on indigo */
+  --accent-soft: 33 31 62;    /* #211F3E visible indigo tint */
+
+  --gold: 234 199 106;        /* #EAC76A warm gold */
+  --gold-soft: 46 38 20;      /* #2E2614 */
+
+  --paid: 74 222 128;     --paid-bg: 18 49 34;
+  --upcoming: 251 191 36; --upcoming-bg: 46 38 16;
+  --overdue: 248 113 113; --overdue-bg: 52 26 26;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-content font-sans min-h-screen;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { @apply bg-line rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-muted/50; }
+}
+
+@layer components {
+  /* Core card — premium: soft depth, subtle indigo-tinted shadow */
+  .surface {
+    @apply bg-surface rounded-2xl border border-line shadow-card transition-all duration-200;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  /* Frosted glass — used on top bar & sidebar */
+  .glass {
+    background: rgb(var(--surface) / 0.72);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
+  /* Gradient primary surface (buttons, active pills, splash) */
+  .accent-gradient {
+    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  }
+}
+
+@layer utilities {
+  .font-display { font-family: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif; }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+/* Leaflet height guard (retained until Transport rework removes the map) */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  border-radius: 1rem;
+  z-index: 0;
+}
+
+/* ============================================================================
+   MOTION SYSTEM
+   ========================================================================== */
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fade-in 0.2s ease-out; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+.animate-toast-in { animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Page/content entrance — soft rise + fade */
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-up { animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Skeleton shimmer */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--surface-2));
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(var(--content) / 0.06), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Slow red border pulse for the "delayed bus"/emergency action card */
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--overdue) / 0); }
+  50% { box-shadow: 0 0 0 3px rgb(var(--overdue) / 0.25); }
+}
+.animate-pulse-border { animation: pulse-border 2.2s ease-in-out infinite; }
+
+/* ── Boot splash: logo pop + glow + shimmer sweep ── */
+@keyframes splash-pop {
+  0%   { opacity: 0; transform: scale(0.6) translateY(8px); }
+  55%  { opacity: 1; transform: scale(1.06); }
+  70%  { transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes splash-glow {
+  0%, 100% { box-shadow: 0 12px 40px -10px rgb(var(--accent) / 0.55); }
+  50%      { box-shadow: 0 18px 60px -6px rgb(var(--accent) / 0.85); }
+}
+@keyframes splash-sweep { 0% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(220%) skewX(-18deg); } }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+.splash-pop  { animation: splash-pop 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, splash-glow 2.4s ease-in-out infinite 0.9s; }
+.splash-rise { animation: splash-rise 0.6s ease-out both; }
+.splash-sweep{ animation: splash-sweep 1.1s ease-in-out 0.5s both; }
+
+/* Active-nav sliding pill helper */
+@keyframes nav-pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
